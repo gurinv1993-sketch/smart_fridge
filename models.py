@@ -4,7 +4,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import List
 from database import Model
 
-# 1. Связующая таблица: Рецепты <-> Продукты (сколько грамм какого продукта нужно)
+# 1. Связующая таблица: Рецепты <-> Продукты (сколько грамм какого продукта нужно). Связь многие ко многим через вн.ключи
 class RecipeIngredient(Model):
     __tablename__ = "recipe_ingredients"
 
@@ -42,16 +42,19 @@ class Recipe(Model):
         secondary="recipe_cooking_methods", back_populates="recipes"
     )
 
-# 4. Таблица Продуктов (наш справочник еды)
+''' 4. Таблица Продуктов связана с таблицей рецептов, но будет играть и самостоятельную роль - 
+ надо чтобы названия продуктов и введенных пользователем и выданых нейронкой совпадали и в этой таблице 
+ будет изначальный список продуктов на который нейронка и пользователь будут опираться'''
 class Ingredient(Model):
     __tablename__ = "ingredients"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(String(255), unique=True)
 
-    recipes: Mapped[List["Recipe"]] = relationship(
+    recipes: Mapped[list["Recipe"]] = relationship(
         secondary="recipe_ingredients", back_populates="ingredients"
     )
+    fridge: Mapped[List["UserFridge"]] = relationship(secondary="fridge_ingredients", back_populates="products")
 
 # 5. Таблица Способов приготовления (варка, жарка...)
 class CookingMethod(Model):
@@ -76,13 +79,12 @@ class User(Model):
 class UserFridge(Model):
     __tablename__ = "user_fridges"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    products: Mapped[list] = mapped_column(JSON, default=[])
+    products: Mapped[List["Ingredient"]] = relationship(secondary="fridge_ingredients", back_populates="fridge")
     user: Mapped[List["User"]] = relationship(back_populates="fridge")
 
-''' Надо чтобы названия продуктов и введенных пользователем и выданых нейронкой совпадали
-и не было что у одного "картошка", а у второго "картофель" '''
-class DictionaryIngredient(Model):
-    __tablename__ = "dictionary_ingredients"
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    # Название уникальное, всегда в нижнем регистре (например: "картофель", "куриное филе")
-    name: Mapped[str] = mapped_column(unique=True)
+# связующая таблица для холодильника и продуктов
+class FridgeIngredients(Model):
+    __tablename__ = "fridge_ingredients"
+    ingredient_id: Mapped[int] = mapped_column(ForeignKey("ingredients.id", ondelete="CASCADE"), primary_key=True)
+    user_fridge_id: Mapped[int] = mapped_column(ForeignKey("user_fridges.id", ondelete="CASCADE"), primary_key=True)
+

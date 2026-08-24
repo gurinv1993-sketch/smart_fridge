@@ -7,7 +7,7 @@ class IngredientSchema(BaseModel):
     amount: float # Количество (например: 200.0)
     unit: str    # Единица измерения (например: "г")
 
-# 2. Описываем структуру всего ответа, который мы ТРЕБУЕМ от YandexGPT
+# 2. Описываем структуру всего ответа, который требуем от нейросети яндекса
 class RecipeResponseSchema(BaseModel):
     title: str                        # Название блюда
     cooking_time: int                 # Время готовки в минутах

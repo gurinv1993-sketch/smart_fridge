@@ -6,7 +6,7 @@ from routers.recipes import router as recipes_router
 from models import RecipeIngredient, RecipeCookingMethod, Recipe, Ingredient, CookingMethod
 from database import engine, Model
 
-# Специальная функция, которая автоматически создаст таблицы, если файла smart_fridge.db еще нет
+# Специальная функция жизни приложения, автоматически создаст таблицы, если файла smart_fridge.db еще нет
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # --- КОД ПРИ СТАРТЕ ---

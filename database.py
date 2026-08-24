@@ -20,7 +20,5 @@ async def get_db():
     async with async_session() as session:
         yield session
 
-# Создаем аннотацию для типа
-# Аннотация говорит: "Это переменная типа AsyncSession,
-# и чтобы её получить, нужно выполнить функцию get_db"
+''' Создаем аннотацию для типа. "Это переменная типа AsyncSession, и чтобы её получить, нужно выполнить функцию get_db" '''
 SessionDep = Annotated[AsyncSession, Depends(get_db)]
